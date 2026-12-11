@@ -1,0 +1,22 @@
+{
+  "short_name": "FPS Asset Tags",
+  "name": "FPS Asset Tag Label Generator",
+  "description": "Offline-ready Avery 5155 Asset Tag Barcode Label Generator for Fargo Public Schools",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "type": "image/png",
+      "sizes": "192x192"
+    },
+    {
+      "src": "icon-512.png",
+      "type": "image/png",
+      "sizes": "512x512"
+    }
+  ],
+  "start_url": "./index.html",
+  "background_color": "#0d3c61",
+  "theme_color": "#0d3c61",
+  "display": "standalone",
+  "orientation": "portrait"
+}
