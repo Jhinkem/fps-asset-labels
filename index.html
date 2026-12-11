@@ -1,0 +1,2372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FPS Asset Tag Labels</title>
+  <style>
+    /* =========================================================================
+       1. BASE & THEME VARIABLES (100% Offline, Zero External Dependencies)
+       ========================================================================= */
+    :root {
+      --bg-app: #e2e8f0;
+      --bg-sidebar: #0f172a;
+      --bg-sidebar-card: #1e293b;
+      --bg-input: #0f172a;
+      --border-sidebar: #334155;
+      --text-sidebar: #f1f5f9;
+      --text-muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #ef4444;
+      --topbar-bg: #ffffff;
+      --topbar-border: #cbd5e1;
+      --font-ui: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Oxygen, Ubuntu, Cantarell, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --preview-zoom: 0.85;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      height: 100%;
+      font-family: var(--font-ui);
+      background-color: var(--bg-app);
+      color: #0f172a;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* =========================================================================
+       2. APP LAYOUT (DARK-SLATE SIDEBAR + LIGHT-GRAY WORKSPACE)
+       ========================================================================= */
+    .app-shell {
+      display: flex;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .sidebar {
+      width: 370px;
+      min-width: 340px;
+      max-width: 100vw;
+      background: var(--bg-sidebar);
+      color: var(--text-sidebar);
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border-sidebar);
+      z-index: 20;
+    }
+
+    .sidebar-header {
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-sidebar);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #0b1120;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 14.5px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .offline-pill {
+      font-size: 10px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(16, 185, 129, 0.15);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      white-space: nowrap;
+    }
+
+    .sidebar-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 12px 14px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel {
+      background: var(--bg-sidebar-card);
+      border: 1px solid var(--border-sidebar);
+      border-radius: 10px;
+      padding: 12px 13px;
+    }
+
+    .panel-title {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 9px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin-bottom: 4px;
+    }
+
+    .field {
+      margin-bottom: 9px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 7px;
+    }
+
+    .preset-save-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .preset-save-row input {
+      flex: 1;
+      min-width: 0;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      background: var(--bg-input);
+      color: #f8fafc;
+      border: 1px solid var(--border-sidebar);
+      border-radius: 7px;
+      padding: 7px 9px;
+      font-family: var(--font-ui);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    input[type="number"],
+    .mono-input {
+      font-family: var(--font-mono);
+    }
+
+    textarea {
+      resize: vertical;
+      line-height: 1.35;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.25);
+    }
+
+    /* Slider + Number Input Combo */
+    .cal-row {
+      margin-bottom: 9px;
+    }
+
+    .cal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 3px;
+    }
+
+    .cal-header label {
+      font-size: 11.5px;
+      font-weight: 500;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .cal-input-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cal-input-group input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .cal-input-group input[type="number"] {
+      width: 72px;
+      padding: 5px 6px;
+      font-size: 12px;
+      text-align: right;
+    }
+
+    .callout-box {
+      background: rgba(59, 130, 246, 0.14);
+      border: 1px solid rgba(59, 130, 246, 0.35);
+      color: #bfdbfe;
+      border-radius: 7px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+
+    .callout-box strong {
+      color: #ffffff;
+    }
+
+    /* Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-input);
+      padding: 3px;
+      border-radius: 8px;
+      border: 1px solid var(--border-sidebar);
+      margin-bottom: 10px;
+    }
+
+    .tab-btn {
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 6px;
+      padding: 7px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .tab-pane {
+      display: none;
+    }
+
+    .tab-pane.active {
+      display: block;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s, transform 0.05s;
+      font-family: var(--font-ui);
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+      border-color: #475569;
+    }
+
+    .btn-secondary:hover {
+      background: #475569;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: #cbd5e1;
+      border-color: #334155;
+    }
+
+    .btn-ghost:hover {
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: #fca5a5;
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+
+    .btn-danger-ghost:hover {
+      background: rgba(239, 68, 68, 0.15);
+      color: #ffffff;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-sm {
+      padding: 5px 8px;
+      font-size: 11px;
+    }
+
+    .btn-block {
+      width: 100%;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 1.5px dashed #475569;
+      border-radius: 8px;
+      padding: 11px;
+      text-align: center;
+      background: rgba(15, 23, 42, 0.5);
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      margin-bottom: 9px;
+    }
+
+    .dropzone:hover, .dropzone.dragover {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.1);
+    }
+
+    .dropzone p {
+      margin: 0;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .dropzone span {
+      display: block;
+      margin-top: 3px;
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Checkbox row */
+    .check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      color: #cbd5e1;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .check-row input[type="checkbox"] {
+      width: 15px;
+      height: 15px;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    /* Collapsible Details */
+    details.panel {
+      padding: 0;
+    }
+
+    details.panel summary {
+      padding: 11px 13px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      user-select: none;
+    }
+
+    details.panel summary::-webkit-details-marker {
+      display: none;
+    }
+
+    details.panel summary::after {
+      content: "+";
+      font-size: 15px;
+      font-weight: 600;
+      color: #94a3b8;
+    }
+
+    details.panel[open] summary::after {
+      content: "−";
+    }
+
+    .details-content {
+      padding: 10px 13px 12px;
+      border-top: 1px solid var(--border-sidebar);
+    }
+
+    .divider {
+      border: 0;
+      border-top: 1px solid var(--border-sidebar);
+      margin: 10px 0;
+    }
+
+    /* Print History List */
+    .history-list {
+      max-height: 180px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+
+    .history-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border-sidebar);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 11px;
+    }
+
+    .history-item-top {
+      display: flex;
+      justify-content: space-between;
+      color: #e2e8f0;
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .history-item-sub {
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 10.5px;
+    }
+
+    .empty-state {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 10px 4px;
+    }
+
+    .helper-text {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 4px;
+      line-height: 1.35;
+    }
+
+    /* =========================================================================
+       3. RIGHT WORKSPACE (TOPBAR + SHEET PREVIEW)
+       ========================================================================= */
+    .workspace {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--bg-app);
+    }
+
+    .topbar {
+      background: var(--topbar-bg);
+      border-bottom: 1px solid var(--topbar-border);
+      padding: 10px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .topbar-stats {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-badge {
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1e293b;
+    }
+
+    .stat-badge strong {
+      color: #0f172a;
+      font-family: var(--font-mono);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .zoom-control {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      color: #334155;
+    }
+
+    .zoom-control input[type="range"] {
+      width: 75px;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .btn-pdf-open {
+      background: #2563eb;
+      color: #ffffff;
+      padding: 8px 14px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border-radius: 8px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+    }
+
+    .btn-pdf-open:hover {
+      background: #1d4ed8;
+    }
+
+    .btn-pdf-download {
+      background: #f8fafc;
+      color: #0f172a;
+      border: 1px solid #cbd5e1;
+      padding: 8px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-radius: 8px;
+    }
+
+    .btn-pdf-download:hover {
+      background: #e2e8f0;
+    }
+
+    .preview-scroll {
+      flex: 1;
+      overflow: auto;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 22px;
+    }
+
+    .sheet-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .sheet-caption {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: #475569;
+      margin-bottom: 8px;
+      letter-spacing: 0.02em;
+    }
+
+    .sheet-zoom-frame {
+      width: calc(8.5in * var(--preview-zoom));
+      height: calc(11in * var(--preview-zoom));
+      position: relative;
+      box-shadow: 0 10px 25px rgba(15, 23, 42, 0.18), 0 2px 6px rgba(15, 23, 42, 0.08);
+      background: #ffffff;
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    /* =========================================================================
+       4. EXACT PHYSICAL SHEET & CENTER-ORIGIN CALIBRATION LAYER (8.5in x 11in)
+       ========================================================================= */
+    .sheet {
+      width: 8.5in;
+      height: 11in;
+      background: #ffffff;
+      position: relative;
+      overflow: hidden;
+      transform-origin: top left;
+      transform: scale(var(--preview-zoom));
+    }
+
+    /* Mirrors PDF center-origin transform around exact sheet center (4.25in, 5.5in) */
+    .sheet-transform-layer {
+      position: absolute;
+      inset: 0;
+      width: 8.5in;
+      height: 11in;
+      transform-origin: center center;
+    }
+
+    .label-grid {
+      position: absolute;
+      display: grid;
+      box-sizing: border-box;
+    }
+
+    .label-cell {
+      box-sizing: border-box;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 0.02in 0.04in;
+      color: #000000;
+      background: transparent;
+      outline: 1px dashed rgba(148, 163, 184, 0.6);
+      outline-offset: -1px;
+    }
+
+    .label-cell.skipped {
+      background: repeating-linear-gradient(
+        -45deg,
+        rgba(226, 232, 240, 0.5),
+        rgba(226, 232, 240, 0.5) 4px,
+        transparent 4px,
+        transparent 8px
+      );
+    }
+
+    .label-cell.empty {
+      outline: 1px dashed rgba(203, 213, 225, 0.4);
+    }
+
+    .label-header {
+      font-family: Helvetica, Arial, sans-serif;
+      font-weight: 700;
+      line-height: 1.1;
+      white-space: pre-line;
+      word-break: break-word;
+      max-width: 100%;
+      margin-bottom: 0.02in;
+      color: #000000;
+    }
+
+    .label-barcode-wrap {
+      width: 92%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0;
+    }
+
+    .label-barcode-svg {
+      display: block;
+      width: 100%;
+    }
+
+    .label-code-text {
+      font-family: "Courier New", Courier, monospace;
+      font-weight: 700;
+      line-height: 1.05;
+      margin-top: 0.015in;
+      color: #000000;
+      white-space: nowrap;
+    }
+
+    /* Toast Notification (Supports clickable links for pop-up fallback) */
+    .toast {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      background: #0f172a;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+      z-index: 100;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .toast a {
+      color: #60a5fa;
+      text-decoration: underline;
+      font-weight: 700;
+    }
+
+    @media (max-width: 860px) {
+      .app-shell {
+        flex-direction: column;
+        height: auto;
+        overflow: visible;
+      }
+      .sidebar {
+        width: 100%;
+        min-width: 0;
+        border-right: none;
+        border-bottom: 1px solid var(--border-sidebar);
+      }
+      .preview-scroll {
+        padding: 16px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- =====================================================================
+         LEFT CONTROL PANEL
+         ===================================================================== -->
+    <aside class="sidebar" aria-label="Label Configuration">
+      <div class="sidebar-header">
+        <div class="brand">
+          <div class="brand-icon" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14"/>
+            </svg>
+          </div>
+          <div>
+            <h1>FPS Asset Tag Labels</h1>
+            <p>Pure-JS Vector PDF Generator</p>
+          </div>
+        </div>
+        <span class="offline-pill">100% Offline</span>
+      </div>
+
+      <div class="sidebar-body">
+        <!-- Template Selection -->
+        <section class="panel">
+          <h2 class="panel-title">Label Template</h2>
+          <div class="field">
+            <label class="field-label" for="templateSelect">Avery Sheet Format (US Letter 8.5" × 11")</label>
+            <select id="templateSelect">
+              <option value="avery5155" selected>Avery 5155 / 5195 (60/sheet, 4×15)</option>
+              <option value="avery5160">Avery 5160 / 8160 (30/sheet, 3×10)</option>
+              <option value="avery5167">Avery 5167 / 8167 (80/sheet, 4×20)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="skipInput">Skip Labels (Partial Sheet)</label>
+            <input type="number" id="skipInput" min="0" max="59" value="0">
+          </div>
+        </section>
+
+        <!-- Data Input Modes -->
+        <section class="panel">
+          <div class="tabs" role="tablist">
+            <button type="button" class="tab-btn active" data-tab="sequential" role="tab" aria-selected="true">Sequential Batch</button>
+            <button type="button" class="tab-btn" data-tab="csv" role="tab" aria-selected="false">Spreadsheet / CSV</button>
+          </div>
+
+          <!-- TAB 1: Sequential Batch Mode -->
+          <div id="tab-sequential" class="tab-pane active">
+            <div class="field">
+              <label class="field-label" for="headerText">Header Text (Multi-line supported)</label>
+              <textarea id="headerText" rows="2">Property of
+FARGO PUBLIC SCHOOLS</textarea>
+            </div>
+
+            <div class="grid-2 field">
+              <div>
+                <label class="field-label" for="prefixInput">Optional Prefix</label>
+                <input type="text" id="prefixInput" placeholder="e.g. FPS-">
+              </div>
+              <div>
+                <label class="field-label" for="padDigits">Zero-Pad Digits</label>
+                <input type="number" id="padDigits" min="0" max="15" value="0" title="Minimum number of digits (0 = no padding)">
+              </div>
+            </div>
+
+            <div class="grid-3 field">
+              <div>
+                <label class="field-label" for="startNum">Start #</label>
+                <input type="number" id="startNum" value="2700001" step="1">
+              </div>
+              <div>
+                <label class="field-label" for="endNum">End #</label>
+                <input type="number" id="endNum" value="2700060" step="1">
+              </div>
+              <div>
+                <label class="field-label" for="countNum">Quantity</label>
+                <input type="number" id="countNum" value="60" min="1" max="3000" step="1">
+              </div>
+            </div>
+
+            <div class="grid-3">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAdd1Sheet">+1 Sheet (60)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAdd2Sheets">+2 Sheets (120)</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnAdd5Sheets">+5 Sheets (300)</button>
+            </div>
+          </div>
+
+          <!-- TAB 2: Spreadsheet / CSV Mode -->
+          <div id="tab-csv" class="tab-pane">
+            <div class="dropzone" id="csvDropzone" tabindex="0" role="button" aria-label="Upload CSV file">
+              <p><strong>Drop .CSV file here</strong> or click to browse</p>
+              <span>Auto-detects Name &amp; Barcode columns</span>
+              <input type="file" id="csvFileInput" accept=".csv,.tsv,.txt" hidden>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="csvPaste">Or Paste from Google Sheets / Excel</label>
+              <textarea id="csvPaste" rows="5" class="mono-input" placeholder="Paste rows here...&#10;Example:&#10;Name	Barcode&#10;Property of FPS	2700001&#10;Property of FPS	2700002"></textarea>
+              <div class="helper-text">Handles TSV copy-paste &amp; RFC-4180 quoted CSV with multi-line cells. Extra columns (like Notes) are ignored.</div>
+            </div>
+
+            <div class="field">
+              <label class="check-row">
+                <input type="checkbox" id="csvFallbackHeader" checked>
+                <span>Use Sequential Header Text if Name column is blank</span>
+              </label>
+            </div>
+
+            <div class="grid-2">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnLoadSampleCsv">Load Sample</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnClearCsv">Clear Data</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Printer Calibration, Saved Presets & Ruler -->
+        <details class="panel" id="calibrationPanel" open>
+          <summary>Printer Calibration &amp; Alignment</summary>
+          <div class="details-content">
+            <div class="callout-box">
+              <strong>In the PDF Viewer Print dialog:</strong> set <strong>Scale = Actual Size / 100%</strong>.
+            </div>
+
+            <!-- Saved Printer Presets -->
+            <div class="field">
+              <label class="field-label" for="presetSelect">Saved Printer Preset</label>
+              <select id="presetSelect"></select>
+              <div class="preset-save-row">
+                <input type="text" id="presetNameInput" placeholder="e.g. FollowMe Bypass">
+                <button type="button" class="btn btn-primary btn-sm" id="btnSavePreset">Save Preset</button>
+                <button type="button" class="btn btn-danger-ghost btn-sm" id="btnDeletePreset" title="Delete selected preset">Delete</button>
+              </div>
+            </div>
+
+            <hr class="divider">
+
+            <!-- X Offset (mm) -->
+            <div class="cal-row">
+              <div class="cal-header">
+                <label for="offsetXNum">X Offset (mm) — Left / Right</label>
+              </div>
+              <div class="cal-input-group">
+                <input type="range" id="offsetXRange" min="-15" max="15" step="0.5" value="0">
+                <input type="number" id="offsetXNum" min="-15" max="15" step="0.5" value="0">
+              </div>
+            </div>
+
+            <!-- Y Offset (mm) -->
+            <div class="cal-row">
+              <div class="cal-header">
+                <label for="offsetYNum">Y Offset (mm) — Up / Down</label>
+              </div>
+              <div class="cal-input-group">
+                <input type="range" id="offsetYRange" min="-15" max="15" step="0.5" value="0">
+                <input type="number" id="offsetYNum" min="-15" max="15" step="0.5" value="0">
+              </div>
+            </div>
+
+            <!-- X Scale (%) -->
+            <div class="cal-row">
+              <div class="cal-header">
+                <label for="scaleXNum">X Scale (%) — Horizontal Stretch</label>
+              </div>
+              <div class="cal-input-group">
+                <input type="range" id="scaleXRange" min="95" max="108" step="0.1" value="103">
+                <input type="number" id="scaleXNum" min="95" max="108" step="0.1" value="103.0">
+              </div>
+            </div>
+
+            <!-- Y Scale (%) -->
+            <div class="cal-row">
+              <div class="cal-header">
+                <label for="scaleYNum">Y Scale (%) — Vertical Stretch</label>
+              </div>
+              <div class="cal-input-group">
+                <input type="range" id="scaleYRange" min="95" max="108" step="0.1" value="103">
+                <input type="number" id="scaleYNum" min="95" max="108" step="0.1" value="103.0">
+              </div>
+            </div>
+
+            <div class="field" style="margin-top: 8px;">
+              <label class="check-row">
+                <input type="checkbox" id="pdfOutlinesToggle">
+                <span>Show alignment outlines in PDF</span>
+              </label>
+            </div>
+
+            <div class="grid-2" style="margin-top: 10px;">
+              <button type="button" class="btn btn-secondary btn-sm" id="btnCalibrationRuler">Calibration Ruler PDF</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnResetCalibration">Reset</button>
+            </div>
+          </div>
+        </details>
+
+        <!-- Print History Log -->
+        <details class="panel" id="historyPanel">
+          <summary>Print History Log</summary>
+          <div class="details-content">
+            <div id="historyList" class="history-list"></div>
+            <div class="grid-3">
+              <button type="button" class="btn btn-primary btn-sm" id="btnLoadNextBatch" title="Set Start # to the next number after your last printed batch">Next Batch</button>
+              <button type="button" class="btn btn-secondary btn-sm" id="btnExportLog">Export CSV</button>
+              <button type="button" class="btn btn-ghost btn-sm" id="btnClearLog">Clear</button>
+            </div>
+          </div>
+        </details>
+      </div>
+    </aside>
+
+    <!-- =====================================================================
+         RIGHT WORKSPACE (TOPBAR + PAGINATED SHEET PREVIEWS)
+         ===================================================================== -->
+    <main class="workspace">
+      <header class="topbar">
+        <div class="topbar-stats">
+          <div class="stat-badge">Labels: <strong id="statLabels">60</strong></div>
+          <div class="stat-badge">Pages: <strong id="statPages">1</strong></div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="zoom-control" title="Screen preview zoom (does not affect PDF output)">
+            <span>Zoom</span>
+            <input type="range" id="zoomSlider" min="50" max="150" value="85">
+            <span id="zoomLabel">85%</span>
+          </div>
+          <button type="button" class="btn btn-pdf-download" id="btnDownloadPdf">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="7 10 12 15 17 10"/>
+              <line x1="12" y1="15" x2="12" y2="3"/>
+            </svg>
+            Download PDF
+          </button>
+          <button type="button" class="btn btn-pdf-open" id="btnOpenPdf">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="6 9 6 2 18 2 18 9"/>
+              <path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/>
+              <rect x="6" y="14" width="12" height="8"/>
+            </svg>
+            Open PDF to Print
+          </button>
+        </div>
+      </header>
+
+      <div class="preview-scroll" id="previewContainer" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      /* =======================================================================
+         1. EXACT PHYSICAL LABEL TEMPLATE PRESETS (INCHES, US LETTER 8.5x11)
+         ======================================================================= */
+      const PT_PER_IN = 72;
+      const PT_PER_MM = 2.83464567;
+      const PAGE_W_PT = 612; // 8.5in
+      const PAGE_H_PT = 792; // 11.0in
+
+      const TEMPLATES = {
+        avery5155: {
+          id: 'avery5155',
+          name: 'Avery 5155 / 5195 (60/sheet, 4x15)',
+          cols: 4,
+          rows: 15,
+          labelW: 1.75,
+          labelH: 0.6666667, // Exact 2/3 in = 48pt (15 * 48pt = 720pt = 10.00in)
+          marginTop: 0.5,    // 36pt
+          marginLeft: 0.3,   // 21.6pt
+          colGap: 0.3,       // 21.6pt
+          rowGap: 0,
+          headerFontPt: 7.5,
+          codeFontPt: 8.0,
+          barcodeHeightIn: 0.24
+        },
+        avery5160: {
+          id: 'avery5160',
+          name: 'Avery 5160 / 8160 (30/sheet, 3x10)',
+          cols: 3,
+          rows: 10,
+          labelW: 2.625,
+          labelH: 1.0,
+          marginTop: 0.5,
+          marginLeft: 0.1875,
+          colGap: 0.125,
+          rowGap: 0,
+          headerFontPt: 8.5,
+          codeFontPt: 9.0,
+          barcodeHeightIn: 0.34
+        },
+        avery5167: {
+          id: 'avery5167',
+          name: 'Avery 5167 / 8167 (80/sheet, 4x20)',
+          cols: 4,
+          rows: 20,
+          labelW: 1.75,
+          labelH: 0.5,
+          marginTop: 0.5,
+          marginLeft: 0.3,
+          colGap: 0.3,
+          rowGap: 0,
+          headerFontPt: 5.8,
+          codeFontPt: 6.5,
+          barcodeHeightIn: 0.15
+        }
+      };
+
+      /* =======================================================================
+         2. CODE 39 ENCODER (USED FOR BOTH SVG PREVIEW & VECTOR PDF)
+         ======================================================================= */
+      const CODE39_MAP = {
+        '0': 'nnnwwnwnn', '1': 'wnnwnnnnw', '2': 'nnwwnnnnw', '3': 'wnwwnnnnn',
+        '4': 'nnnwwnnnw', '5': 'wnnwwnnnn', '6': 'nnwwwnnnn', '7': 'nnnwnnwnw',
+        '8': 'wnnwnnwnn', '9': 'nnwwnnwnn', 'A': 'wnnnnwnnw', 'B': 'nnwnnwnnw',
+        'C': 'wnwnnwnnn', 'D': 'nnnnwwnnw', 'E': 'wnnnwwnnn', 'F': 'nnwnwwnnn',
+        'G': 'nnnnnwwnw', 'H': 'wnnnnwwnn', 'I': 'nnwnnwwnn', 'J': 'nnnnwwwnn',
+        'K': 'wnnnnnnww', 'L': 'nnwnnnnww', 'M': 'wnwnnnnwn', 'N': 'nnnnwnnww',
+        'O': 'wnnnwnnwn', 'P': 'nnwnwnnwn', 'Q': 'nnnnnnwww', 'R': 'wnnnnnwwn',
+        'S': 'nnwnnnwwn', 'T': 'nnnnwnwwn', 'U': 'wwnnnnnnw', 'V': 'nwwnnnnnw',
+        'W': 'wwwnnnnnn', 'X': 'nwnnwnnnw', 'Y': 'wwnnwnnnn', 'Z': 'nwwnwnnnn',
+        '-': 'nwnnnnwnw', '.': 'wwnnnnwnn', ' ': 'nwwnnnwnn', '$': 'nwnwnwnnn',
+        '/': 'nwnwnnnwn', '+': 'nwnnnwnwn', '%': 'nnnwnwnwn', '*': 'nwnnwnwnn'
+      };
+
+      function sanitizeCode39(raw) {
+        return String(raw || '')
+          .toUpperCase()
+          .replace(/[^0-9A-Z\-\. \$\/\+%]/g, '');
+      }
+
+      /**
+       * Returns normalized Code 39 bar segments in module units (narrow=1, wide=2.5).
+       */
+      function encodeCode39Bars(rawValue) {
+        const clean = sanitizeCode39(rawValue);
+        if (!clean) return { clean: '', bars: [], totalUnits: 0 };
+
+        const encoded = '*' + clean + '*';
+        const narrow = 1;
+        const wide = 2.5;
+        const quietZone = 10;
+        const interCharGap = 1;
+
+        let x = quietZone;
+        const bars = [];
+
+        for (let i = 0; i < encoded.length; i++) {
+          const pattern = CODE39_MAP[encoded[i]];
+          if (!pattern) continue;
+          for (let j = 0; j < pattern.length; j++) {
+            const w = pattern[j] === 'w' ? wide : narrow;
+            if (j % 2 === 0) {
+              bars.push({ x, w });
+            }
+            x += w;
+          }
+          if (i < encoded.length - 1) x += interCharGap;
+        }
+
+        return { clean, bars, totalUnits: x + quietZone };
+      }
+
+      function generateCode39Svg(rawValue, heightIn) {
+        const { clean, bars, totalUnits } = encodeCode39Bars(rawValue);
+        if (!clean || !totalUnits) return '';
+        const barHeight = 40;
+        const rects = bars.map(b => `<rect x="${b.x}" y="0" width="${b.w}" height="${barHeight}" fill="#000"/>`);
+        return `<svg class="label-barcode-svg" style="height:${heightIn}in;" viewBox="0 0 ${totalUnits} ${barHeight}" preserveAspectRatio="none" shape-rendering="crispEdges" aria-label="Barcode ${escapeHtml(clean)}">${rects.join('')}</svg>`;
+      }
+
+      /* =======================================================================
+         3. PURE-JS VECTOR PDF 1.4 GENERATOR (ZERO EXTERNAL LIBRARIES)
+         ======================================================================= */
+
+      // Approximate AFM character widths (1/1000 em) for Type 1 /Helvetica-Bold
+      const HELV_BOLD_WIDTHS = {
+        ' ': 278, '!': 333, '"': 474, '#': 556, '$': 556, '%': 889, '&': 722, "'": 238,
+        '(': 333, ')': 333, '*': 389, '+': 584, ',': 278, '-': 333, '.': 278, '/': 278,
+        '0': 556, '1': 556, '2': 556, '3': 556, '4': 556, '5': 556, '6': 556, '7': 556,
+        '8': 556, '9': 556, ':': 333, ';': 333, '<': 584, '=': 584, '>': 584, '?': 611,
+        '@': 975, 'A': 722, 'B': 722, 'C': 722, 'D': 722, 'E': 667, 'F': 611, 'G': 778,
+        'H': 722, 'I': 278, 'J': 556, 'K': 722, 'L': 611, 'M': 833, 'N': 722, 'O': 778,
+        'P': 667, 'Q': 778, 'R': 722, 'S': 667, 'T': 611, 'U': 722, 'V': 667, 'W': 944,
+        'X': 667, 'Y': 667, 'Z': 611, '[': 333, '\\': 278, ']': 333, '^': 584, '_': 556,
+        '`': 333, 'a': 556, 'b': 611, 'c': 556, 'd': 611, 'e': 556, 'f': 333, 'g': 611,
+        'h': 611, 'i': 278, 'j': 278, 'k': 556, 'l': 278, 'm': 889, 'n': 611, 'o': 611,
+        'p': 611, 'q': 611, 'r': 389, 's': 556, 't': 333, 'u': 611, 'v': 556, 'w': 778,
+        'x': 556, 'y': 556, 'z': 500
+      };
+
+      function measureHelveticaBoldPt(text, fontSizePt) {
+        let sum = 0;
+        for (let i = 0; i < text.length; i++) {
+          sum += HELV_BOLD_WIDTHS[text[i]] || 556;
+        }
+        return (sum / 1000) * fontSizePt;
+      }
+
+      function measureCourierBoldPt(text, fontSizePt) {
+        return text.length * 0.6 * fontSizePt;
+      }
+
+      function escapePdfText(str) {
+        // Keep printable ASCII for Type 1 WinAnsiEncoding and escape PDF delimiters
+        return String(str || '')
+          .replace(/[^\x20-\x7E]/g, ' ')
+          .replace(/\\/g, '\\\\')
+          .replace(/\(/g, '\\(')
+          .replace(/\)/g, '\\)');
+      }
+
+      function fmtNum(n) {
+        return Number(n).toFixed(4).replace(/\.?0+$/, '');
+      }
+
+      /**
+       * Assembles a valid PDF 1.4 binary Uint8Array from an array of page content streams.
+       * Uses TextEncoder for exact byte offsets in the xref table.
+       */
+      function buildPdfDocument(pageStreams) {
+        const encoder = new TextEncoder();
+        const chunks = [];
+        const offsets = [0]; // Object 0 is always free
+        let byteLen = 0;
+
+        function pushStr(str) {
+          const bytes = encoder.encode(str);
+          chunks.push(bytes);
+          byteLen += bytes.length;
+        }
+
+        function startObj(objNum) {
+          offsets[objNum] = byteLen;
+          pushStr(`${objNum} 0 obj\n`);
+        }
+
+        // PDF Header
+        pushStr('%PDF-1.4\n%\xE2\xE3\xCF\xD3\n');
+
+        // Object 1: Catalog
+        startObj(1);
+        pushStr('<< /Type /Catalog /Pages 2 0 R >>\nendobj\n');
+
+        // Object 2: Pages Tree (Kids start at object 6, 2 objects per page: Page + Content)
+        const pageObjNums = pageStreams.map((_, idx) => 6 + idx * 2);
+        startObj(2);
+        pushStr(`<< /Type /Pages /Kids [${pageObjNums.map(n => `${n} 0 R`).join(' ')}] /Count ${pageStreams.length} >>\nendobj\n`);
+
+        // Object 3: Font F1 = Helvetica-Bold
+        startObj(3);
+        pushStr('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>\nendobj\n');
+
+        // Object 4: Font F2 = Courier-Bold
+        startObj(4);
+        pushStr('<< /Type /Font /Subtype /Type1 /BaseFont /Courier-Bold /Encoding /WinAnsiEncoding >>\nendobj\n');
+
+        // Object 5: Font F3 = Helvetica
+        startObj(5);
+        pushStr('<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>\nendobj\n');
+
+        // Pages & Content Streams
+        for (let i = 0; i < pageStreams.length; i++) {
+          const pageObj = 6 + i * 2;
+          const contentObj = pageObj + 1;
+          const streamBytes = encoder.encode(pageStreams[i]);
+
+          startObj(pageObj);
+          pushStr(
+            `<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${PAGE_W_PT} ${PAGE_H_PT}] ` +
+            `/Resources << /Font << /F1 3 0 R /F2 4 0 R /F3 5 0 R >> >> ` +
+            `/Contents ${contentObj} 0 R >>\nendobj\n`
+          );
+
+          startObj(contentObj);
+          pushStr(`<< /Length ${streamBytes.length} >>\nstream\n`);
+          chunks.push(streamBytes);
+          byteLen += streamBytes.length;
+          pushStr('\nendstream\nendobj\n');
+        }
+
+        // Cross-reference table (xref)
+        const xrefOffset = byteLen;
+        const totalObjs = offsets.length;
+        pushStr(`xref\n0 ${totalObjs}\n`);
+        pushStr('0000000000 65535 f \n');
+        for (let i = 1; i < totalObjs; i++) {
+          pushStr(String(offsets[i]).padStart(10, '0') + ' 00000 n \n');
+        }
+
+        // Trailer
+        pushStr(
+          `trailer\n<< /Size ${totalObjs} /Root 1 0 R >>\n` +
+          `startxref\n${xrefOffset}\n%%EOF\n`
+        );
+
+        // Concatenate into single Uint8Array
+        const output = new Uint8Array(byteLen);
+        let pos = 0;
+        for (const chunk of chunks) {
+          output.set(chunk, pos);
+          pos += chunk.length;
+        }
+        return output;
+      }
+
+      /**
+       * Computes the exact center-origin calibration PDF transformation matrix.
+       */
+      function getCalibrationTransformCmd(cal) {
+        const sx = cal.scaleX / 100;
+        const sy = cal.scaleY / 100;
+        const dxPt = cal.offsetXMm * PT_PER_MM;
+        const dyPt = cal.offsetYMm * PT_PER_MM;
+        const tx = 306 * (1 - sx) + dxPt;
+        const ty = 396 * (1 - sy) - dyPt;
+        return `${fmtNum(sx)} 0 0 ${fmtNum(sy)} ${fmtNum(tx)} ${fmtNum(ty)} cm`;
+      }
+
+      /**
+       * Generates a multi-page vector PDF Blob for the current label batch.
+       */
+      function generateLabelsPdfBlob() {
+        const tpl = getTemplate();
+        const cal = getCurrentCalibration();
+        const perSheet = tpl.cols * tpl.rows;
+        const skip = Math.max(0, Math.min(perSheet - 1, parseInt(el.skipInput.value, 10) || 0));
+        const showOutlines = el.pdfOutlinesToggle.checked;
+
+        const slots = [];
+        for (let s = 0; s < skip; s++) slots.push({ skipped: true });
+        for (let i = 0; i < currentLabels.length; i++) slots.push({ skipped: false, data: currentLabels[i] });
+
+        const totalPages = Math.max(1, Math.ceil(slots.length / perSheet));
+        const labelW = tpl.labelW * PT_PER_IN;
+        const labelH = tpl.labelH * PT_PER_IN;
+        const marginTop = tpl.marginTop * PT_PER_IN;
+        const marginLeft = tpl.marginLeft * PT_PER_IN;
+        const colGap = tpl.colGap * PT_PER_IN;
+        const rowGap = tpl.rowGap * PT_PER_IN;
+        const barcodeH = tpl.barcodeHeightIn * PT_PER_IN;
+
+        const pageStreams = [];
+
+        for (let page = 0; page < totalPages; page++) {
+          const cmds = [];
+          cmds.push('q');
+          cmds.push(getCalibrationTransformCmd(cal));
+
+          const startSlot = page * perSheet;
+
+          for (let r = 0; r < tpl.rows; r++) {
+            for (let c = 0; c < tpl.cols; c++) {
+              const cellIdx = r * tpl.cols + c;
+              const slot = slots[startSlot + cellIdx];
+
+              const cellLeft = marginLeft + c * (labelW + colGap);
+              const cellTop = PAGE_H_PT - marginTop - r * (labelH + rowGap);
+              const cellBottom = cellTop - labelH;
+              const cellCenterX = cellLeft + labelW / 2;
+
+              // Optional alignment outline box (0.5pt thin stroke)
+              if (showOutlines) {
+                cmds.push('q 0.5 w 0.35 G');
+                cmds.push(`${fmtNum(cellLeft)} ${fmtNum(cellBottom)} ${fmtNum(labelW)} ${fmtNum(labelH)} re S`);
+                cmds.push('Q');
+              }
+
+              if (!slot || slot.skipped) continue;
+
+              const item = slot.data;
+              const headerLines = (item.name || '')
+                .split(/\r?\n/)
+                .map(l => l.trim())
+                .filter(Boolean);
+
+              const hFont = tpl.headerFontPt;
+              const hLineH = hFont * 1.15;
+              const cFont = tpl.codeFontPt;
+              const gapHeaderToBar = 2.0;
+              const gapBarToCode = 1.5;
+
+              const headerBlockH = headerLines.length > 0 ? (headerLines.length * hLineH) : 0;
+              const totalContentH =
+                (headerBlockH > 0 ? headerBlockH + gapHeaderToBar : 0) +
+                barcodeH +
+                gapBarToCode +
+                cFont;
+
+              // Vertically center the entire stack inside the label box
+              let cursorY = cellBottom + (labelH + totalContentH) / 2;
+
+              // 1. Draw multi-line Header Text (/F1 Helvetica-Bold)
+              if (headerLines.length > 0) {
+                cmds.push('0 g');
+                for (let li = 0; li < headerLines.length; li++) {
+                  const line = headerLines[li];
+                  const baselineY = cursorY - hFont * 0.82;
+                  // Auto-shrink font slightly if a single line is wider than the label
+                  let useFont = hFont;
+                  let textW = measureHelveticaBoldPt(line, useFont);
+                  const maxTextW = labelW - 6;
+                  if (textW > maxTextW && textW > 0) {
+                    useFont = useFont * (maxTextW / textW);
+                    textW = maxTextW;
+                  }
+                  const textX = cellCenterX - textW / 2;
+                  cmds.push(`BT /F1 ${fmtNum(useFont)} Tf 1 0 0 1 ${fmtNum(textX)} ${fmtNum(baselineY)} Tm (${escapePdfText(line)}) Tj ET`);
+                  cursorY -= hLineH;
+                }
+                cursorY -= gapHeaderToBar;
+              }
+
+              // 2. Draw Vector Code 39 Barcode rectangles
+              const { clean, bars, totalUnits } = encodeCode39Bars(item.barcode);
+              const barBottomY = cursorY - barcodeH;
+              if (clean && totalUnits > 0) {
+                const maxBarW = labelW * 0.92;
+                const unitW = maxBarW / totalUnits;
+                const barStartX = cellCenterX - (totalUnits * unitW) / 2;
+                cmds.push('0 g');
+                for (let bi = 0; bi < bars.length; bi++) {
+                  const rx = barStartX + bars[bi].x * unitW;
+                  const rw = bars[bi].w * unitW;
+                  cmds.push(`${fmtNum(rx)} ${fmtNum(barBottomY)} ${fmtNum(rw)} ${fmtNum(barcodeH)} re f`);
+                }
+              }
+
+              // 3. Draw Human-Readable Barcode Number (/F2 Courier-Bold)
+              const displayCode = clean || item.barcode;
+              if (displayCode) {
+                const codeBaselineY = barBottomY - gapBarToCode - cFont * 0.78;
+                let useCFont = cFont;
+                let codeW = measureCourierBoldPt(displayCode, useCFont);
+                const maxCodeW = labelW - 6;
+                if (codeW > maxCodeW && codeW > 0) {
+                  useCFont = useCFont * (maxCodeW / codeW);
+                  codeW = maxCodeW;
+                }
+                const codeX = cellCenterX - codeW / 2;
+                cmds.push(`0 g BT /F2 ${fmtNum(useCFont)} Tf 1 0 0 1 ${fmtNum(codeX)} ${fmtNum(codeBaselineY)} Tm (${escapePdfText(displayCode)}) Tj ET`);
+              }
+            }
+          }
+
+          cmds.push('Q');
+          pageStreams.push(cmds.join('\n'));
+        }
+
+        const pdfBytes = buildPdfDocument(pageStreams);
+        return new Blob([pdfBytes], { type: 'application/pdf' });
+      }
+
+      /**
+       * Generates a 1-Sheet Calibration Ruler Vector PDF for the selected template:
+       * - All label outlines
+       * - Bold corner crosshairs + -5mm..+5mm ruler ticks on all 4 corner labels
+       * - Verified 100mm horizontal & 100mm vertical scale-check bars in page center
+       * - Brief printed legend showing how to read offset & scale
+       */
+      function generateCalibrationRulerPdfBlob() {
+        const tpl = getTemplate();
+        const cal = getCurrentCalibration();
+
+        const labelW = tpl.labelW * PT_PER_IN;
+        const labelH = tpl.labelH * PT_PER_IN;
+        const marginTop = tpl.marginTop * PT_PER_IN;
+        const marginLeft = tpl.marginLeft * PT_PER_IN;
+        const colGap = tpl.colGap * PT_PER_IN;
+        const rowGap = tpl.rowGap * PT_PER_IN;
+
+        const cmds = [];
+        cmds.push('q');
+        cmds.push(getCalibrationTransformCmd(cal));
+
+        // 1. Draw all label outlines
+        cmds.push('q 0.5 w 0.45 G');
+        for (let r = 0; r < tpl.rows; r++) {
+          for (let c = 0; c < tpl.cols; c++) {
+            const x = marginLeft + c * (labelW + colGap);
+            const y = PAGE_H_PT - marginTop - (r + 1) * labelH - r * rowGap;
+            cmds.push(`${fmtNum(x)} ${fmtNum(y)} ${fmtNum(labelW)} ${fmtNum(labelH)} re S`);
+          }
+        }
+        cmds.push('Q');
+
+        // 2. Bold corner crosshairs & millimeter ticks (-5mm to +5mm) on all 4 corner labels
+        const corners = [
+          { r: 0, c: 0, name: 'TOP-LEFT' },
+          { r: 0, c: tpl.cols - 1, name: 'TOP-RIGHT' },
+          { r: tpl.rows - 1, c: 0, name: 'BOT-LEFT' },
+          { r: tpl.rows - 1, c: tpl.cols - 1, name: 'BOT-RIGHT' }
+        ];
+
+        corners.forEach(corner => {
+          const x = marginLeft + corner.c * (labelW + colGap);
+          const y = PAGE_H_PT - marginTop - (corner.r + 1) * labelH - corner.r * rowGap;
+          const cx = x + labelW / 2;
+          const cy = y + labelH / 2;
+
+          // Bold outer box for corner label
+          cmds.push('q 1.0 w 0 G');
+          cmds.push(`${fmtNum(x)} ${fmtNum(y)} ${fmtNum(labelW)} ${fmtNum(labelH)} re S`);
+
+          // Crosshair lines spanning -5mm to +5mm (10mm total)
+          const span = 5 * PT_PER_MM;
+          cmds.push('0.6 w');
+          cmds.push(`${fmtNum(cx - span)} ${fmtNum(cy)} m ${fmtNum(cx + span)} ${fmtNum(cy)} l S`);
+          cmds.push(`${fmtNum(cx)} ${fmtNum(cy - span)} m ${fmtNum(cx)} ${fmtNum(cy + span)} l S`);
+
+          // 1mm tick marks along X and Y axes
+          cmds.push('0.4 w');
+          for (let mm = -5; mm <= 5; mm++) {
+            if (mm === 0) continue;
+            const d = mm * PT_PER_MM;
+            const tickLen = (Math.abs(mm) === 5) ? 4.0 : 2.2;
+            // X-axis tick
+            cmds.push(`${fmtNum(cx + d)} ${fmtNum(cy - tickLen)} m ${fmtNum(cx + d)} ${fmtNum(cy + tickLen)} l S`);
+            // Y-axis tick
+            cmds.push(`${fmtNum(cx - tickLen)} ${fmtNum(cy + d)} m ${fmtNum(cx + tickLen)} ${fmtNum(cy + d)} l S`);
+          }
+
+          // Corner label text
+          cmds.push(`0 g BT /F1 6 Tf 1 0 0 1 ${fmtNum(x + 4)} ${fmtNum(y + labelH - 9)} Tm (${escapePdfText(corner.name + ' (+/-5mm)')}) Tj ET`);
+          cmds.push('Q');
+        });
+
+        // 3. Verified 100mm Horizontal & 100mm Vertical Scale-Check Bars in Center of Page
+        const pageCx = PAGE_W_PT / 2; // 306pt
+        const pageCy = PAGE_H_PT / 2; // 396pt
+        const half100mm = 50 * PT_PER_MM; // 141.732pt
+
+        // White opaque backing box in center so bars and legend are crystal clear
+        const boxW = 310;
+        const boxH = 310;
+        cmds.push('q 1 g');
+        cmds.push(`${fmtNum(pageCx - boxW / 2)} ${fmtNum(pageCy - boxH / 2)} ${boxW} ${boxH} re f`);
+        cmds.push('0.8 w 0 G');
+        cmds.push(`${fmtNum(pageCx - boxW / 2)} ${fmtNum(pageCy - boxH / 2)} ${boxW} ${boxH} re S`);
+
+        // Horizontal 100mm bar
+        const hBarY = pageCy + 20;
+        cmds.push('1.2 w 0 G');
+        cmds.push(`${fmtNum(pageCx - half100mm)} ${fmtNum(hBarY)} m ${fmtNum(pageCx + half100mm)} ${fmtNum(hBarY)} l S`);
+        cmds.push(`${fmtNum(pageCx - half100mm)} ${fmtNum(hBarY - 6)} m ${fmtNum(pageCx - half100mm)} ${fmtNum(hBarY + 6)} l S`);
+        cmds.push(`${fmtNum(pageCx + half100mm)} ${fmtNum(hBarY - 6)} m ${fmtNum(pageCx + half100mm)} ${fmtNum(hBarY + 6)} l S`);
+        // 10mm ticks on horizontal bar
+        cmds.push('0.5 w');
+        for (let m = -40; m <= 40; m += 10) {
+          const tx = pageCx + m * PT_PER_MM;
+          cmds.push(`${fmtNum(tx)} ${fmtNum(hBarY - 3)} m ${fmtNum(tx)} ${fmtNum(hBarY + 3)} l S`);
+        }
+        cmds.push(`0 g BT /F1 8 Tf 1 0 0 1 ${fmtNum(pageCx - 85)} ${fmtNum(hBarY + 10)} Tm (100.0 mm HORIZONTAL SCALE CHECK) Tj ET`);
+
+        // Vertical 100mm bar (offset slightly right of center)
+        const vBarX = pageCx + 115;
+        cmds.push('1.2 w 0 G');
+        cmds.push(`${fmtNum(vBarX)} ${fmtNum(pageCy - half100mm)} m ${fmtNum(vBarX)} ${fmtNum(pageCy + half100mm)} l S`);
+        cmds.push(`${fmtNum(vBarX - 6)} ${fmtNum(pageCy - half100mm)} m ${fmtNum(vBarX + 6)} ${fmtNum(pageCy - half100mm)} l S`);
+        cmds.push(`${fmtNum(vBarX - 6)} ${fmtNum(pageCy + half100mm)} m ${fmtNum(vBarX + 6)} ${fmtNum(pageCy + half100mm)} l S`);
+        cmds.push('0.5 w');
+        for (let m = -40; m <= 40; m += 10) {
+          const ty = pageCy + m * PT_PER_MM;
+          cmds.push(`${fmtNum(vBarX - 3)} ${fmtNum(ty)} m ${fmtNum(vBarX + 3)} ${fmtNum(ty)} l S`);
+        }
+        cmds.push(`0 g BT /F1 7.5 Tf 1 0 0 1 ${fmtNum(vBarX - 58)} ${fmtNum(pageCy - half100mm - 12)} Tm (100.0 mm VERTICAL) Tj ET`);
+
+        // Legend text block
+        const legendX = pageCx - boxW / 2 + 14;
+        const legendLines = [
+          'FPS ASSET LABELS - 1-SHEET CALIBRATION RULER',
+          `Template: ${tpl.name}`,
+          `Current Settings: X=${cal.offsetXMm}mm, Y=${cal.offsetYMm}mm, XScale=${cal.scaleX}%, YScale=${cal.scaleY}%`,
+          '1. Print on PLAIN PAPER at Scale = Actual Size / 100%.',
+          '2. Measure the 100mm bars with a metric ruler:',
+          '   New Scale % = Current Scale % x (100 / Measured mm).',
+          '3. Hold behind a blank label sheet up to a light:',
+          '   If shifted RIGHT by 2mm -> set X Offset = -2 mm.',
+          '   If shifted DOWN by 3mm  -> set Y Offset = -3 mm.'
+        ];
+
+        let ly = pageCy - 20;
+        legendLines.forEach((line, idx) => {
+          const fontRef = idx === 0 ? '/F1 8.5' : '/F3 7.5';
+          cmds.push(`0 g BT ${fontRef} Tf 1 0 0 1 ${fmtNum(legendX)} ${fmtNum(ly)} Tm (${escapePdfText(line)}) Tj ET`);
+          ly -= idx === 0 ? 14 : 11.5;
+        });
+
+        cmds.push('Q'); // close center box state
+        cmds.push('Q'); // close calibration transform
+
+        const pdfBytes = buildPdfDocument([cmds.join('\n')]);
+        return new Blob([pdfBytes], { type: 'application/pdf' });
+      }
+
+      /* =======================================================================
+         4. RFC-4180 CSV & TSV PARSER (Preserves quoted multi-line cells)
+         ======================================================================= */
+      function parseDelimitedData(text) {
+        const trimmed = (text || '').trim();
+        if (!trimmed) return [];
+
+        const firstLine = trimmed.split(/\r?\n/)[0] || '';
+        const delimiter = firstLine.includes('\t') ? '\t' : ',';
+
+        const rows = [];
+        let row = [];
+        let field = '';
+        let inQuotes = false;
+
+        for (let i = 0; i < trimmed.length; i++) {
+          const ch = trimmed[i];
+          const next = trimmed[i + 1];
+
+          if (inQuotes) {
+            if (ch === '"' && next === '"') {
+              field += '"';
+              i++;
+            } else if (ch === '"') {
+              inQuotes = false;
+            } else {
+              field += ch;
+            }
+          } else {
+            if (ch === '"') {
+              inQuotes = true;
+            } else if (ch === delimiter) {
+              row.push(field.trim());
+              field = '';
+            } else if (ch === '\r' && next === '\n') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+              i++;
+            } else if (ch === '\n' || ch === '\r') {
+              row.push(field.trim());
+              rows.push(row);
+              row = [];
+              field = '';
+            } else {
+              field += ch;
+            }
+          }
+        }
+        if (field.length > 0 || row.length > 0) {
+          row.push(field.trim());
+          rows.push(row);
+        }
+
+        return rows.filter(r => r.some(cell => cell !== ''));
+      }
+
+      /* =======================================================================
+         5. STATE & STORAGE KEYS
+         ======================================================================= */
+      const STORAGE_CAL = 'fps_label_calibration_v3';
+      const STORAGE_PRESETS = 'fps_label_presets_v1';
+      const STORAGE_LOG = 'fps_label_history_v2';
+
+      let activeTab = 'sequential';
+      let currentLabels = [];
+      let printHistory = [];
+      let savedPresets = [];
+      let activePresetName = 'Default (103% / 0 mm)';
+      let lastBlobUrl = null;
+
+      /* =======================================================================
+         6. DOM ELEMENTS
+         ======================================================================= */
+      const el = {
+        templateSelect: document.getElementById('templateSelect'),
+        skipInput: document.getElementById('skipInput'),
+        tabBtns: document.querySelectorAll('.tab-btn'),
+        tabSequential: document.getElementById('tab-sequential'),
+        tabCsv: document.getElementById('tab-csv'),
+        headerText: document.getElementById('headerText'),
+        prefixInput: document.getElementById('prefixInput'),
+        padDigits: document.getElementById('padDigits'),
+        startNum: document.getElementById('startNum'),
+        endNum: document.getElementById('endNum'),
+        countNum: document.getElementById('countNum'),
+        btnAdd1Sheet: document.getElementById('btnAdd1Sheet'),
+        btnAdd2Sheets: document.getElementById('btnAdd2Sheets'),
+        btnAdd5Sheets: document.getElementById('btnAdd5Sheets'),
+        csvDropzone: document.getElementById('csvDropzone'),
+        csvFileInput: document.getElementById('csvFileInput'),
+        csvPaste: document.getElementById('csvPaste'),
+        csvFallbackHeader: document.getElementById('csvFallbackHeader'),
+        btnLoadSampleCsv: document.getElementById('btnLoadSampleCsv'),
+        btnClearCsv: document.getElementById('btnClearCsv'),
+        presetSelect: document.getElementById('presetSelect'),
+        presetNameInput: document.getElementById('presetNameInput'),
+        btnSavePreset: document.getElementById('btnSavePreset'),
+        btnDeletePreset: document.getElementById('btnDeletePreset'),
+        offsetXRange: document.getElementById('offsetXRange'),
+        offsetXNum: document.getElementById('offsetXNum'),
+        offsetYRange: document.getElementById('offsetYRange'),
+        offsetYNum: document.getElementById('offsetYNum'),
+        scaleXRange: document.getElementById('scaleXRange'),
+        scaleXNum: document.getElementById('scaleXNum'),
+        scaleYRange: document.getElementById('scaleYRange'),
+        scaleYNum: document.getElementById('scaleYNum'),
+        pdfOutlinesToggle: document.getElementById('pdfOutlinesToggle'),
+        btnCalibrationRuler: document.getElementById('btnCalibrationRuler'),
+        btnResetCalibration: document.getElementById('btnResetCalibration'),
+        historyList: document.getElementById('historyList'),
+        btnLoadNextBatch: document.getElementById('btnLoadNextBatch'),
+        btnExportLog: document.getElementById('btnExportLog'),
+        btnClearLog: document.getElementById('btnClearLog'),
+        statLabels: document.getElementById('statLabels'),
+        statPages: document.getElementById('statPages'),
+        zoomSlider: document.getElementById('zoomSlider'),
+        zoomLabel: document.getElementById('zoomLabel'),
+        btnOpenPdf: document.getElementById('btnOpenPdf'),
+        btnDownloadPdf: document.getElementById('btnDownloadPdf'),
+        previewContainer: document.getElementById('previewContainer'),
+        toast: document.getElementById('toast')
+      };
+
+      /* =======================================================================
+         7. UTILITIES
+         ======================================================================= */
+      function escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      let toastTimer = null;
+      function showToast(msg, linkUrl, linkLabel) {
+        if (linkUrl) {
+          el.toast.innerHTML = `<span>${escapeHtml(msg)}</span><a href="${linkUrl}" target="_blank" rel="noopener">${escapeHtml(linkLabel || 'Open PDF')}</a>`;
+        } else {
+          el.toast.textContent = msg;
+        }
+        el.toast.classList.add('show');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => el.toast.classList.remove('show'), linkUrl ? 8000 : 2800);
+      }
+
+      function getTemplate() {
+        return TEMPLATES[el.templateSelect.value] || TEMPLATES.avery5155;
+      }
+
+      function getCurrentCalibration() {
+        return {
+          offsetXMm: parseFloat(el.offsetXNum.value) || 0,
+          offsetYMm: parseFloat(el.offsetYNum.value) || 0,
+          scaleX: parseFloat(el.scaleXNum.value) || 103,
+          scaleY: parseFloat(el.scaleYNum.value) || 103,
+          outlines: el.pdfOutlinesToggle.checked
+        };
+      }
+
+      function updateQuickButtons() {
+        const tpl = getTemplate();
+        const perSheet = tpl.cols * tpl.rows;
+        el.btnAdd1Sheet.textContent = `+1 Sheet (${perSheet})`;
+        el.btnAdd2Sheets.textContent = `+2 Sheets (${perSheet * 2})`;
+        el.btnAdd5Sheets.textContent = `+5 Sheets (${perSheet * 5})`;
+        el.skipInput.max = perSheet - 1;
+        if (parseInt(el.skipInput.value, 10) >= perSheet) {
+          el.skipInput.value = perSheet - 1;
+        }
+      }
+
+      /* =======================================================================
+         8. BUILD LABEL DATA FROM ACTIVE MODE
+         ======================================================================= */
+      function buildLabelData() {
+        const defaultHeader = el.headerText.value;
+
+        if (activeTab === 'sequential') {
+          const prefix = el.prefixInput.value || '';
+          const pad = Math.max(0, Math.min(15, parseInt(el.padDigits.value, 10) || 0));
+          const start = parseInt(el.startNum.value, 10);
+          let count = parseInt(el.countNum.value, 10);
+          if (isNaN(start) || isNaN(count) || count < 1) return [];
+          count = Math.min(count, 3000);
+
+          const items = [];
+          for (let i = 0; i < count; i++) {
+            let numStr = String(start + i);
+            if (pad > 0) numStr = numStr.padStart(pad, '0');
+            items.push({
+              name: defaultHeader,
+              barcode: prefix + numStr
+            });
+          }
+          return items;
+        } else {
+          const rows = parseDelimitedData(el.csvPaste.value);
+          if (!rows.length) return [];
+
+          let startIndex = 0;
+          let nameIdx = -1;
+          let barcodeIdx = -1;
+
+          const firstRowLower = rows[0].map(c => c.toLowerCase());
+          const foundName = firstRowLower.findIndex(c => c === 'name' || c === 'header' || c === 'title' || c === 'label');
+          const foundBarcode = firstRowLower.findIndex(c => c === 'barcode' || c === 'asset' || c === 'asset tag' || c === 'id' || c === 'number');
+
+          if (foundName !== -1 || foundBarcode !== -1) {
+            startIndex = 1;
+            nameIdx = foundName;
+            barcodeIdx = foundBarcode !== -1 ? foundBarcode : (foundName === 0 ? 1 : 0);
+          } else if (rows[0].length === 1) {
+            nameIdx = -1;
+            barcodeIdx = 0;
+          } else {
+            nameIdx = 0;
+            barcodeIdx = 1;
+          }
+
+          const useFallback = el.csvFallbackHeader.checked;
+          const items = [];
+          for (let i = startIndex; i < rows.length; i++) {
+            const r = rows[i];
+            const barcode = (r[barcodeIdx] || '').trim();
+            if (!barcode) continue;
+            const rawName = (nameIdx !== -1 && r[nameIdx] !== undefined) ? r[nameIdx].trim() : '';
+            const name = rawName !== '' ? rawName : (useFallback ? defaultHeader : '');
+            items.push({ name, barcode });
+          }
+          return items;
+        }
+      }
+
+      /* =======================================================================
+         9. RENDER LIVE ON-SCREEN SHEET PREVIEW (CENTER-ORIGIN TRANSFORM)
+         ======================================================================= */
+      function renderSheets() {
+        const tpl = getTemplate();
+        const cal = getCurrentCalibration();
+        const perSheet = tpl.cols * tpl.rows;
+        const skip = Math.max(0, Math.min(perSheet - 1, parseInt(el.skipInput.value, 10) || 0));
+
+        currentLabels = buildLabelData();
+
+        const slots = [];
+        for (let s = 0; s < skip; s++) slots.push({ skipped: true });
+        for (let i = 0; i < currentLabels.length; i++) slots.push({ skipped: false, data: currentLabels[i] });
+
+        const totalPages = Math.max(1, Math.ceil(slots.length / perSheet));
+        el.statLabels.textContent = currentLabels.length;
+        el.statPages.textContent = totalPages;
+
+        const sx = cal.scaleX / 100;
+        const sy = cal.scaleY / 100;
+        const fragment = document.createDocumentFragment();
+
+        for (let page = 0; page < totalPages; page++) {
+          const wrapper = document.createElement('div');
+          wrapper.className = 'sheet-wrapper';
+
+          const caption = document.createElement('div');
+          caption.className = 'sheet-caption';
+          caption.textContent = `Page ${page + 1} of ${totalPages} — ${tpl.name}`;
+          wrapper.appendChild(caption);
+
+          const zoomFrame = document.createElement('div');
+          zoomFrame.className = 'sheet-zoom-frame';
+
+          const sheet = document.createElement('div');
+          sheet.className = 'sheet';
+
+          // Center-origin calibration layer matching the PDF transform exactly
+          const transformLayer = document.createElement('div');
+          transformLayer.className = 'sheet-transform-layer';
+          transformLayer.style.transform = `translate(${cal.offsetXMm}mm, ${cal.offsetYMm}mm) scale(${sx}, ${sy})`;
+
+          const grid = document.createElement('div');
+          grid.className = 'label-grid';
+          grid.style.top = `${tpl.marginTop}in`;
+          grid.style.left = `${tpl.marginLeft}in`;
+          grid.style.gridTemplateColumns = `repeat(${tpl.cols}, ${tpl.labelW}in)`;
+          grid.style.gridTemplateRows = `repeat(${tpl.rows}, ${tpl.labelH}in)`;
+          grid.style.columnGap = `${tpl.colGap}in`;
+          grid.style.rowGap = `${tpl.rowGap}in`;
+
+          const startSlot = page * perSheet;
+          const htmlParts = [];
+
+          for (let cellIdx = 0; cellIdx < perSheet; cellIdx++) {
+            const slot = slots[startSlot + cellIdx];
+            if (!slot) {
+              htmlParts.push('<div class="label-cell empty"></div>');
+            } else if (slot.skipped) {
+              htmlParts.push('<div class="label-cell skipped" title="Skipped label"></div>');
+            } else {
+              const item = slot.data;
+              const cleanCode = sanitizeCode39(item.barcode);
+              const svg = generateCode39Svg(cleanCode, tpl.barcodeHeightIn);
+              htmlParts.push(
+                `<div class="label-cell">` +
+                  (item.name ? `<div class="label-header" style="font-size:${tpl.headerFontPt}pt;">${escapeHtml(item.name)}</div>` : '') +
+                  `<div class="label-barcode-wrap">${svg}</div>` +
+                  `<div class="label-code-text" style="font-size:${tpl.codeFontPt}pt;">${escapeHtml(cleanCode || item.barcode)}</div>` +
+                `</div>`
+              );
+            }
+          }
+
+          grid.innerHTML = htmlParts.join('');
+          transformLayer.appendChild(grid);
+          sheet.appendChild(transformLayer);
+          zoomFrame.appendChild(sheet);
+          wrapper.appendChild(zoomFrame);
+          fragment.appendChild(wrapper);
+        }
+
+        el.previewContainer.innerHTML = '';
+        el.previewContainer.appendChild(fragment);
+      }
+
+      /* =======================================================================
+         10. CALIBRATION, PRESETS & PRINT HISTORY PERSISTENCE (localStorage)
+         ======================================================================= */
+      function applyCalibrationValues(cal) {
+        const ox = Number(cal.offsetXMm || 0);
+        const oy = Number(cal.offsetYMm || 0);
+        const sx = Number(cal.scaleX || 103);
+        const sy = Number(cal.scaleY || 103);
+
+        el.offsetXNum.value = ox;
+        el.offsetXRange.value = ox;
+        el.offsetYNum.value = oy;
+        el.offsetYRange.value = oy;
+        el.scaleXNum.value = sx.toFixed(1);
+        el.scaleXRange.value = sx;
+        el.scaleYNum.value = sy.toFixed(1);
+        el.scaleYRange.value = sy;
+
+        if (typeof cal.outlines === 'boolean') {
+          el.pdfOutlinesToggle.checked = cal.outlines;
+        }
+      }
+
+      function saveCalibration() {
+        try {
+          localStorage.setItem(STORAGE_CAL, JSON.stringify({
+            ...getCurrentCalibration(),
+            activePreset: activePresetName
+          }));
+        } catch (e) {}
+      }
+
+      function loadCalibration() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(STORAGE_CAL) || 'null');
+          if (saved) {
+            applyCalibrationValues(saved);
+            if (saved.activePreset) activePresetName = saved.activePreset;
+          }
+        } catch (e) {}
+      }
+
+      function loadPresets() {
+        try {
+          savedPresets = JSON.parse(localStorage.getItem(STORAGE_PRESETS) || '[]');
+          if (!Array.isArray(savedPresets)) savedPresets = [];
+        } catch (e) {
+          savedPresets = [];
+        }
+        renderPresetDropdown();
+      }
+
+      function savePresets() {
+        try {
+          localStorage.setItem(STORAGE_PRESETS, JSON.stringify(savedPresets));
+        } catch (e) {}
+      }
+
+      function renderPresetDropdown() {
+        const options = ['<option value="__default__">Default (103% / 0 mm)</option>'];
+        savedPresets.forEach((p, idx) => {
+          options.push(`<option value="${idx}">${escapeHtml(p.name)} (${p.scaleX}%/${p.scaleY}%, ${p.offsetXMm}/${p.offsetYMm}mm)</option>`);
+        });
+        el.presetSelect.innerHTML = options.join('');
+
+        const matchIdx = savedPresets.findIndex(p => p.name === activePresetName);
+        el.presetSelect.value = matchIdx !== -1 ? String(matchIdx) : '__default__';
+      }
+
+      function loadHistory() {
+        try {
+          printHistory = JSON.parse(localStorage.getItem(STORAGE_LOG) || '[]');
+          if (!Array.isArray(printHistory)) printHistory = [];
+        } catch (e) {
+          printHistory = [];
+        }
+        renderHistory();
+      }
+
+      function saveHistory() {
+        try {
+          localStorage.setItem(STORAGE_LOG, JSON.stringify(printHistory.slice(0, 50)));
+        } catch (e) {}
+      }
+
+      function logPrintRun() {
+        if (!currentLabels.length) return;
+        const tpl = getTemplate();
+        const now = new Date();
+        const dateStr = now.toLocaleDateString() + ' ' + now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+        const firstCode = currentLabels[0].barcode;
+        const lastCode = currentLabels[currentLabels.length - 1].barcode;
+
+        printHistory.unshift({
+          date: dateStr,
+          template: tpl.name,
+          count: currentLabels.length,
+          range: currentLabels.length === 1 ? firstCode : `${firstCode} - ${lastCode}`,
+          preset: activePresetName,
+          lastNum: activeTab === 'sequential' ? (parseInt(el.endNum.value, 10) || null) : null
+        });
+        if (printHistory.length > 50) printHistory.pop();
+        saveHistory();
+        renderHistory();
+      }
+
+      function renderHistory() {
+        if (!printHistory.length) {
+          el.historyList.innerHTML = '<div class="empty-state">No PDF batches generated yet.</div>';
+          return;
+        }
+        el.historyList.innerHTML = printHistory.map(item => `
+          <div class="history-item">
+            <div class="history-item-top">
+              <span>${escapeHtml(item.date)}</span>
+              <span>${item.count} labels</span>
+            </div>
+            <div class="history-item-sub">${escapeHtml(item.range)}</div>
+            <div class="history-item-sub">${escapeHtml(item.template)} • ${escapeHtml(item.preset || 'Default')}</div>
+          </div>
+        `).join('');
+      }
+
+      /* =======================================================================
+         11. PDF OPEN & DOWNLOAD HELPERS
+         ======================================================================= */
+      function openPdfBlobInTab(blob, labelMsg) {
+        if (lastBlobUrl) {
+          try { URL.revokeObjectURL(lastBlobUrl); } catch (e) {}
+        }
+        lastBlobUrl = URL.createObjectURL(blob);
+        const win = window.open(lastBlobUrl, '_blank');
+        if (!win) {
+          showToast('Pop-up blocked — click to open PDF:', lastBlobUrl, 'Open PDF');
+        } else {
+          showToast(labelMsg || 'Opened vector PDF — print at Scale: 100% / Actual Size');
+        }
+      }
+
+      function downloadPdfBlob(blob, filename) {
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+        showToast(`Downloaded ${filename}`);
+      }
+
+      /* =======================================================================
+         12. EVENT LISTENERS
+         ======================================================================= */
+      // Tabs
+      el.tabBtns.forEach(btn => {
+        btn.addEventListener('click', () => {
+          activeTab = btn.dataset.tab;
+          el.tabBtns.forEach(b => {
+            const isActive = b.dataset.tab === activeTab;
+            b.classList.toggle('active', isActive);
+            b.setAttribute('aria-selected', String(isActive));
+          });
+          el.tabSequential.classList.toggle('active', activeTab === 'sequential');
+          el.tabCsv.classList.toggle('active', activeTab === 'csv');
+          renderSheets();
+        });
+      });
+
+      // Template & Skip
+      el.templateSelect.addEventListener('change', () => {
+        updateQuickButtons();
+        renderSheets();
+      });
+      el.skipInput.addEventListener('input', renderSheets);
+
+      // Sequential inputs
+      el.startNum.addEventListener('input', () => {
+        const start = parseInt(el.startNum.value, 10);
+        const count = parseInt(el.countNum.value, 10);
+        if (!isNaN(start) && !isNaN(count) && count >= 1) el.endNum.value = start + count - 1;
+        renderSheets();
+      });
+
+      el.endNum.addEventListener('input', () => {
+        const start = parseInt(el.startNum.value, 10);
+        const end = parseInt(el.endNum.value, 10);
+        if (!isNaN(start) && !isNaN(end) && end >= start) el.countNum.value = Math.min(3000, end - start + 1);
+        renderSheets();
+      });
+
+      el.countNum.addEventListener('input', () => {
+        const start = parseInt(el.startNum.value, 10);
+        let count = parseInt(el.countNum.value, 10);
+        if (!isNaN(start) && !isNaN(count) && count >= 1) {
+          count = Math.min(3000, count);
+          el.endNum.value = start + count - 1;
+        }
+        renderSheets();
+      });
+
+      el.headerText.addEventListener('input', renderSheets);
+      el.prefixInput.addEventListener('input', renderSheets);
+      el.padDigits.addEventListener('input', renderSheets);
+
+      function setSheetCount(multiplier) {
+        const tpl = getTemplate();
+        const count = tpl.cols * tpl.rows * multiplier;
+        const start = parseInt(el.startNum.value, 10) || 2700001;
+        el.countNum.value = count;
+        el.endNum.value = start + count - 1;
+        renderSheets();
+      }
+
+      el.btnAdd1Sheet.addEventListener('click', () => setSheetCount(1));
+      el.btnAdd2Sheets.addEventListener('click', () => setSheetCount(2));
+      el.btnAdd5Sheets.addEventListener('click', () => setSheetCount(5));
+
+      // CSV Upload & Drag-and-Drop
+      function handleCsvFile(file) {
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          el.csvPaste.value = e.target.result || '';
+          renderSheets();
+          showToast(`Loaded "${file.name}"`);
+        };
+        reader.readAsText(file);
+      }
+
+      el.csvDropzone.addEventListener('click', () => el.csvFileInput.click());
+      el.csvDropzone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          el.csvFileInput.click();
+        }
+      });
+      el.csvFileInput.addEventListener('change', (e) => {
+        handleCsvFile(e.target.files[0]);
+        e.target.value = '';
+      });
+      el.csvDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        el.csvDropzone.classList.add('dragover');
+      });
+      el.csvDropzone.addEventListener('dragleave', () => el.csvDropzone.classList.remove('dragover'));
+      el.csvDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        el.csvDropzone.classList.remove('dragover');
+        if (e.dataTransfer.files && e.dataTransfer.files.length) handleCsvFile(e.dataTransfer.files[0]);
+      });
+
+      el.csvPaste.addEventListener('input', renderSheets);
+      el.csvFallbackHeader.addEventListener('change', renderSheets);
+
+      el.btnLoadSampleCsv.addEventListener('click', () => {
+        el.csvPaste.value =
+          'Name,Barcode,Notes\n' +
+          '"Property of\nFARGO PUBLIC SCHOOLS",2700001,Batch 1\n' +
+          '"Property of\nFARGO PUBLIC SCHOOLS",2700002,Batch 1\n' +
+          '"Property of\nFARGO PUBLIC SCHOOLS",2700003,Batch 1\n' +
+          '"Property of\nFARGO PUBLIC SCHOOLS",2700004,Batch 1';
+        renderSheets();
+        showToast('Loaded sample CSV rows');
+      });
+
+      el.btnClearCsv.addEventListener('click', () => {
+        el.csvPaste.value = '';
+        renderSheets();
+      });
+
+      // Presets
+      el.presetSelect.addEventListener('change', () => {
+        const val = el.presetSelect.value;
+        if (val === '__default__') {
+          activePresetName = 'Default (103% / 0 mm)';
+          applyCalibrationValues({ offsetXMm: 0, offsetYMm: 0, scaleX: 103, scaleY: 103 });
+        } else {
+          const p = savedPresets[parseInt(val, 10)];
+          if (p) {
+            activePresetName = p.name;
+            applyCalibrationValues(p);
+          }
+        }
+        saveCalibration();
+        renderSheets();
+      });
+
+      el.btnSavePreset.addEventListener('click', () => {
+        const name = (el.presetNameInput.value || '').trim();
+        if (!name) {
+          showToast('Enter a preset name first (e.g. FollowMe Bypass)');
+          el.presetNameInput.focus();
+          return;
+        }
+        const cal = getCurrentCalibration();
+        const existingIdx = savedPresets.findIndex(p => p.name.toLowerCase() === name.toLowerCase());
+        const record = {
+          name,
+          offsetXMm: cal.offsetXMm,
+          offsetYMm: cal.offsetYMm,
+          scaleX: cal.scaleX,
+          scaleY: cal.scaleY
+        };
+        if (existingIdx !== -1) savedPresets[existingIdx] = record;
+        else savedPresets.push(record);
+
+        activePresetName = name;
+        el.presetNameInput.value = '';
+        savePresets();
+        saveCalibration();
+        renderPresetDropdown();
+        showToast(`Saved preset "${name}"`);
+      });
+
+      el.btnDeletePreset.addEventListener('click', () => {
+        const val = el.presetSelect.value;
+        if (val === '__default__') {
+          showToast('Cannot delete the built-in Default preset');
+          return;
+        }
+        const idx = parseInt(val, 10);
+        const removed = savedPresets.splice(idx, 1)[0];
+        activePresetName = 'Default (103% / 0 mm)';
+        applyCalibrationValues({ offsetXMm: 0, offsetYMm: 0, scaleX: 103, scaleY: 103 });
+        savePresets();
+        saveCalibration();
+        renderPresetDropdown();
+        renderSheets();
+        if (removed) showToast(`Deleted preset "${removed.name}"`);
+      });
+
+      // Calibration slider <-> number input sync
+      function bindSliderPair(rangeEl, numEl) {
+        rangeEl.addEventListener('input', () => {
+          numEl.value = rangeEl.value;
+          saveCalibration();
+          renderSheets();
+        });
+        numEl.addEventListener('input', () => {
+          rangeEl.value = numEl.value;
+          saveCalibration();
+          renderSheets();
+        });
+      }
+
+      bindSliderPair(el.offsetXRange, el.offsetXNum);
+      bindSliderPair(el.offsetYRange, el.offsetYNum);
+      bindSliderPair(el.scaleXRange, el.scaleXNum);
+      bindSliderPair(el.scaleYRange, el.scaleYNum);
+
+      el.pdfOutlinesToggle.addEventListener('change', saveCalibration);
+
+      el.btnCalibrationRuler.addEventListener('click', () => {
+        try {
+          const blob = generateCalibrationRulerPdfBlob();
+          openPdfBlobInTab(blob, 'Opened Calibration Ruler PDF — print on plain paper at 100%');
+        } catch (err) {
+          showToast('Error generating Calibration Ruler PDF');
+        }
+      });
+
+      el.btnResetCalibration.addEventListener('click', () => {
+        activePresetName = 'Default (103% / 0 mm)';
+        applyCalibrationValues({ offsetXMm: 0, offsetYMm: 0, scaleX: 103, scaleY: 103, outlines: false });
+        el.presetSelect.value = '__default__';
+        saveCalibration();
+        renderSheets();
+        showToast('Calibration reset to 103% / 0 mm');
+      });
+
+      // History Controls
+      el.btnLoadNextBatch.addEventListener('click', () => {
+        const lastWithNum = printHistory.find(h => typeof h.lastNum === 'number');
+        if (!lastWithNum) {
+          showToast('No previous sequential batch found in log');
+          return;
+        }
+        const tpl = getTemplate();
+        const perSheet = tpl.cols * tpl.rows;
+        const nextStart = lastWithNum.lastNum + 1;
+        el.startNum.value = nextStart;
+        el.countNum.value = perSheet;
+        el.endNum.value = nextStart + perSheet - 1;
+        el.skipInput.value = 0;
+
+        if (activeTab !== 'sequential') el.tabBtns[0].click();
+        else renderSheets();
+        showToast(`Loaded next batch starting at ${nextStart}`);
+      });
+
+      el.btnExportLog.addEventListener('click', () => {
+        if (!printHistory.length) {
+          showToast('Print log is empty');
+          return;
+        }
+        const csvLines = ['Date,Template,Range,Count,Preset'];
+        printHistory.forEach(h => {
+          const esc = v => `"${String(v || '').replace(/"/g, '""')}"`;
+          csvLines.push([esc(h.date), esc(h.template), esc(h.range), h.count, esc(h.preset || 'Default')].join(','));
+        });
+        const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        downloadPdfBlob(blob, `fps-label-print-log-${new Date().toISOString().slice(0, 10)}.csv`);
+      });
+
+      el.btnClearLog.addEventListener('click', () => {
+        printHistory = [];
+        saveHistory();
+        renderHistory();
+        showToast('Print log cleared');
+      });
+
+      // Zoom (50% - 150%)
+      el.zoomSlider.addEventListener('input', () => {
+        const pct = parseInt(el.zoomSlider.value, 10) || 85;
+        el.zoomLabel.textContent = `${pct}%`;
+        document.documentElement.style.setProperty('--preview-zoom', (pct / 100).toFixed(2));
+      });
+
+      // Primary Action: Open PDF to Print
+      el.btnOpenPdf.addEventListener('click', () => {
+        if (!currentLabels.length) {
+          showToast('Add at least one label before generating a PDF');
+          return;
+        }
+        try {
+          const blob = generateLabelsPdfBlob();
+          logPrintRun();
+          openPdfBlobInTab(blob, 'PDF opened in new tab — print at Scale: 100% / Actual Size');
+        } catch (err) {
+          showToast('Error generating PDF');
+        }
+      });
+
+      // Secondary Action: Download PDF
+      el.btnDownloadPdf.addEventListener('click', () => {
+        if (!currentLabels.length) {
+          showToast('Add at least one label before downloading a PDF');
+          return;
+        }
+        try {
+          const blob = generateLabelsPdfBlob();
+          logPrintRun();
+          const first = sanitizeCode39(currentLabels[0].barcode) || 'start';
+          const last = sanitizeCode39(currentLabels[currentLabels.length - 1].barcode) || 'end';
+          const filename = `FPS_Asset_Labels_${first}-${last}.pdf`;
+          downloadPdfBlob(blob, filename);
+        } catch (err) {
+          showToast('Error generating PDF');
+        }
+      });
+
+      /* =======================================================================
+         13. INITIALIZE APP
+         ======================================================================= */
+      loadCalibration();
+      loadPresets();
+      loadHistory();
+      updateQuickButtons();
+      renderSheets();
+    })();
+  </script>
+</body>
+</html>
